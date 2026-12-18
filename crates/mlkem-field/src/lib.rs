@@ -45,11 +45,15 @@ impl FieldElement {
 }
 
 /// Reduces `x < 2 * Q` to `x mod Q`, without branching on `x`.
+///
+/// The mask comes from the sign of an `i32` because rustc compiled an earlier
+/// `u16` version to a branch, which made the timing depend on `x`. The demo's
+/// timing check guards against that coming back.
 const fn reduce_once(x: u16) -> u16 {
-    let difference = x.wrapping_sub(Q);
-    // The top bit is set exactly when the subtraction wrapped, i.e. `x < Q`.
-    let mask = 0u16.wrapping_sub(difference >> 15);
-    difference.wrapping_add(Q & mask)
+    let difference = x as i32 - Q as i32;
+    // All ones when negative, i.e. `x < Q`, and zero otherwise.
+    let mask = difference >> 31;
+    (difference + (mask & Q as i32)) as u16
 }
 
 /// Barrett reduction: `x mod Q` for any `x < 2^24`, which covers every product

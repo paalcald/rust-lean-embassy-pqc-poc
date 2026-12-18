@@ -129,13 +129,16 @@ def FieldElement.value (self : FieldElement) : Result Std.U16 := do
   ok self
 
 /-- [mlkem_field::reduce_once]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 48:0-53:1 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 52:0-57:1 -/
 def reduce_once (x : Std.U16) : Result Std.U16 := do
-  let difference ← lift (core.num.U16.wrapping_sub x Q)
-  let i ← difference >>> 15#i32
-  let mask ← lift (core.num.U16.wrapping_sub 0#u16 i)
-  let i1 ← lift (Q &&& mask)
-  ok (core.num.U16.wrapping_add difference i1)
+  let i ← lift (UScalar.hcast .I32 x)
+  let i1 ← lift (UScalar.hcast .I32 Q)
+  let difference ← i - i1
+  let mask ← difference >>> 31#i32
+  let i2 ← lift (UScalar.hcast .I32 Q)
+  let i3 ← lift (mask &&& i2)
+  let i4 ← difference + i3
+  ok (IScalar.hcast .U16 i4)
 
 /-- [mlkem_field::{mlkem_field::FieldElement}::add]:
     Source: 'crates/mlkem-field/src/lib.rs', lines 34:4-36:5
@@ -157,7 +160,7 @@ def FieldElement.sub
   ok i2
 
 /-- [mlkem_field::barrett_reduce]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 57:0-62:1 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 61:0-66:1 -/
 def barrett_reduce (x : Std.U32) : Result Std.U16 := do
   let i ← lift (UScalar.cast .U64 x)
   let i1 ← i * BARRETT_MULTIPLIER

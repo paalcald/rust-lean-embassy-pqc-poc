@@ -60,9 +60,18 @@ The proofs contain no `sorry`, and depend only on Lean's three standard axioms
 - **Everything else in the firmware**: Embassy, esp-hal and the hardware. They
   contain `unsafe` code, and a bug there could corrupt the crate's memory.
 
-**Not covered: timing and side channels.** The arithmetic is written without
-branches on coefficient values, but nothing here proves that the compiled code
-runs in constant time.
+### Timing is measured, not proved
+
+The proofs say that the results are right, not how long they take. The code
+avoids branches on coefficient values, but a compiler can put them back. So the
+demo times `ntt`, `inverse_ntt` and `multiply` on very different inputs, and
+fails if any of them differs by even one CPU cycle from a control run in which
+every input is the same.
+
+That is evidence for one compiler version, one set of flags and one chip:
+**rerun it after any upgrade.** It doesn't cover power or electromagnetic side
+channels. Comparing values with `==` may also take a variable time, so don't
+use it on secrets.
 
 ### Why test code that is already proved?
 
@@ -73,14 +82,15 @@ evidence, not proof.
 - **On the host**, `cargo test` checks the field operations on every pair of
   elements, and the NTT and the product against slow, direct versions.
 - **On the chip**, the demo repeats those comparisons with the compiled
-  firmware while a second Embassy task keeps running, and times each operation.
+  firmware while a second Embassy task keeps running, times each operation, and
+  runs the timing check above.
 
 ## Safe code only
 
 The verified crate is `#![forbid(unsafe_code)]`, `no_std` and allocation-free.
 Aeneas handles a subset of safe Rust, and this code stays inside it: arrays,
-`while` loops and plain functions. `unsafe` stays in Embassy and the HAL, and
-the crate only sees arrays passed to it.
+`while` loops and plain functions. `unsafe` stays in Embassy, the HAL and the
+demo's cycle counter, and the crate only sees arrays passed to it.
 
 ## Try it
 

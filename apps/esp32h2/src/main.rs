@@ -2,7 +2,7 @@
 #![no_std]
 #![no_main]
 
-use core::hint::black_box;
+use core::{arch::asm, hint::black_box};
 
 use embassy_executor::Spawner;
 use embassy_futures::yield_now;
@@ -18,6 +18,7 @@ const CPU_MHZ: u64 = 96;
 const BENCH_ITERATIONS: u32 = 1_000_000;
 const NTT_ITERATIONS: u32 = 2_000;
 const PRODUCTS: u32 = 100;
+const TIMING_RUNS: u32 = 200;
 
 #[esp_rtos::main]
 async fn main(spawner: Spawner) -> ! {
@@ -29,6 +30,8 @@ async fn main(spawner: Spawner) -> ! {
     benchmark();
     benchmark_ntt();
     benchmark_products();
+
+    let constant_time = check_timing();
 
     spawner.spawn(heartbeat().unwrap());
     let started = Instant::now();
@@ -45,7 +48,7 @@ async fn main(spawner: Spawner) -> ! {
     println!("checked {PRODUCTS} full products: {product_mismatches} mismatches");
     println!(
         "{}",
-        if mismatches + ntt_mismatches + product_mismatches == 0 {
+        if constant_time && mismatches + ntt_mismatches + product_mismatches == 0 {
             "PASS"
         } else {
             "FAIL"
@@ -112,6 +115,91 @@ async fn check_ntt() -> u32 {
         yield_now().await;
     }
     mismatches
+}
+
+/// Checks that the NTT, its inverse and `multiply` take exactly the same time
+/// for very different inputs. This is a measurement, not a proof.
+fn check_timing() -> bool {
+    // SAFETY: these registers only configure the CPU's performance counter,
+    // which nothing else here uses: count cycles, and start counting.
+    unsafe { asm!("csrwi 0x7e0, 1", "csrwi 0x7e1, 1") };
+
+    let mut state = 7u32;
+    let mut random = || {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        element((state >> 16) as u16 % Q)
+    };
+    let inputs: [[FieldElement; N]; 9] = [
+        core::array::from_fn(|_| random()), // warm-up, not compared
+        [element(0); N],
+        [element(1); N],
+        [element(Q - 1); N],
+        core::array::from_fn(|i| element(u16::from(i == 0))),
+        core::array::from_fn(|_| random()),
+        core::array::from_fn(|_| random()),
+        core::array::from_fn(|_| random()),
+        core::array::from_fn(|_| random()),
+    ];
+
+    println!("timing for {} kinds of input:", inputs.len() - 1);
+    let ntt = same_time("ntt", &inputs, |a| {
+        black_box(Polynomial(*a).ntt());
+    });
+    let inverse = same_time("inverse_ntt", &inputs, |a| {
+        black_box(NttPolynomial(*a).inverse_ntt());
+    });
+    let multiply = same_time("multiply", &inputs, |a| {
+        black_box(NttPolynomial(*a).multiply(&NttPolynomial(*a)));
+    });
+    ntt && inverse && multiply
+}
+
+/// Times `operation` on each input, and on a control where every input is the
+/// same. Memory addresses and the position in the loop can shift a time by a few
+/// cycles, so both runs use one buffer, and each input is compared with the
+/// control at its own position. The first position varies by a cycle even when
+/// nothing changes, so it only serves as a warm-up.
+fn same_time<const K: usize>(
+    name: &str,
+    inputs: &[[FieldElement; N]; K],
+    operation: impl Fn(&[FieldElement; N]),
+) -> bool {
+    let mut buffer = [inputs[K - 1]; K];
+    let [control, times] = [buffer, *inputs].map(|set| {
+        buffer = set;
+        lowest_times(black_box(&buffer), &operation)
+    });
+    let difference = (1..K).map(|i| times[i].abs_diff(control[i])).max();
+    let difference = difference.unwrap_or(0);
+    println!(
+        "  {name}: {} cycles, inputs differ by up to {difference}",
+        control[1]
+    );
+    difference == 0
+}
+
+/// The lowest time for each input over many runs, which leaves out interrupts.
+#[inline(never)]
+fn lowest_times<const K: usize>(
+    inputs: &[[FieldElement; N]; K],
+    operation: &impl Fn(&[FieldElement; N]),
+) -> [u32; K] {
+    let mut lowest = [u32::MAX; K];
+    for _ in 0..TIMING_RUNS {
+        for (input, lowest) in inputs.iter().zip(&mut lowest) {
+            let started = cycles();
+            operation(black_box(input));
+            *lowest = cycles().wrapping_sub(started).min(*lowest);
+        }
+    }
+    lowest
+}
+
+fn cycles() -> u32 {
+    let count: u32;
+    // SAFETY: reads the cycle counter. The fence waits for earlier memory accesses.
+    unsafe { asm!("fence", "csrr {}, 0x7e2", out(reg) count) };
+    count
 }
 
 /// Compares multiplication through the NTT with multiplying out modulo `X^256 + 1`.
