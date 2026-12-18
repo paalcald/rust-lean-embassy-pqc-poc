@@ -5,6 +5,10 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod ntt;
+
+pub use ntt::{N, NttPolynomial, Polynomial};
+
 /// The ML-KEM prime.
 pub const Q: u16 = 3329;
 

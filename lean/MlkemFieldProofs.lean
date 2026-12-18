@@ -105,7 +105,3 @@ theorem FieldElement.mul_spec (a b : FieldElement) (ha : Canonical a) (hb : Cano
 
 end mlkem_field
 
-#print axioms mlkem_field.FieldElement.new_spec
-#print axioms mlkem_field.FieldElement.add_spec
-#print axioms mlkem_field.FieldElement.sub_spec
-#print axioms mlkem_field.FieldElement.mul_spec

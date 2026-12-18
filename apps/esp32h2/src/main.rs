@@ -6,16 +6,17 @@ use core::hint::black_box;
 
 use embassy_executor::Spawner;
 use embassy_futures::yield_now;
-use embassy_time::{Duration, Instant, Timer};
+use embassy_time::{Duration, Instant, TICK_HZ, Timer};
 use esp_backtrace as _;
 use esp_hal::{clock::CpuClock, timer::timg::TimerGroup};
 use esp_println::println;
-use mlkem_field::{FieldElement, Q};
+use mlkem_field::{FieldElement, N, NttPolynomial, Polynomial, Q};
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
 const CPU_MHZ: u64 = 96;
 const BENCH_ITERATIONS: u32 = 1_000_000;
+const NTT_ITERATIONS: u32 = 2_000;
 
 #[esp_rtos::main]
 async fn main(spawner: Spawner) -> ! {
@@ -25,6 +26,7 @@ async fn main(spawner: Spawner) -> ! {
 
     println!("mlkem-field on ESP32-H2");
     benchmark();
+    benchmark_ntt();
 
     spawner.spawn(heartbeat().unwrap());
     let started = Instant::now();
@@ -35,7 +37,16 @@ async fn main(spawner: Spawner) -> ! {
         started.elapsed().as_millis(),
         mismatches
     );
-    println!("{}", if mismatches == 0 { "PASS" } else { "FAIL" });
+    let ntt_mismatches = check_ntt().await;
+    println!("checked the NTT of all {N} unit polynomials, both ways: {ntt_mismatches} mismatches");
+    println!(
+        "{}",
+        if mismatches + ntt_mismatches == 0 {
+            "PASS"
+        } else {
+            "FAIL"
+        }
+    );
 
     loop {
         Timer::after(Duration::from_secs(60)).await;
@@ -69,6 +80,51 @@ async fn check_every_pair() -> u32 {
         yield_now().await;
     }
     mismatches
+}
+
+/// Checks the NTT against its definition for each unit polynomial `X^k`, and
+/// that the inverse restores it. The NTT is linear, so these determine it.
+async fn check_ntt() -> u32 {
+    let zero = element(0);
+    // The definition gives `root(i)^(k / 2)` at position `2 * i + k % 2`, and 0 elsewhere.
+    let roots: [FieldElement; 128] = core::array::from_fn(|i| {
+        let exponent = 2 * ((i as u8).reverse_bits() >> 1) as u32 + 1;
+        (0..exponent).fold(element(1), |product, _| product.mul(element(17)))
+    });
+    let mut powers = [element(1); 128];
+    let mut mismatches = 0;
+    for k in 0..N {
+        let mut f = Polynomial([zero; N]);
+        f.0[k] = element(1);
+        let mut expected = NttPolynomial([zero; N]);
+        for i in 0..128 {
+            expected.0[2 * i + k % 2] = powers[i];
+            if k % 2 == 1 {
+                powers[i] = powers[i].mul(roots[i]);
+            }
+        }
+        let f_hat = black_box(f).ntt();
+        mismatches += u32::from(f_hat != expected || f_hat.inverse_ntt() != f);
+        yield_now().await;
+    }
+    mismatches
+}
+
+fn benchmark_ntt() {
+    let mut f = Polynomial(core::array::from_fn(|i| element(i as u16 * 13)));
+    let (mut forward, mut inverse) = (0, 0);
+    for _ in 0..NTT_ITERATIONS {
+        let started = Instant::now();
+        let f_hat = black_box(black_box(f).ntt());
+        let halfway = Instant::now();
+        f = black_box(f_hat.inverse_ntt());
+        forward += (halfway - started).as_ticks();
+        inverse += halfway.elapsed().as_ticks();
+    }
+    for (name, ticks) in [("ntt", forward), ("inverse_ntt", inverse)] {
+        let cycles = ticks * CPU_MHZ * 1_000_000 / TICK_HZ / u64::from(NTT_ITERATIONS);
+        println!("  {name}: {cycles} cycles, {} us", cycles / CPU_MHZ);
+    }
 }
 
 fn benchmark() {

@@ -21,47 +21,47 @@ set_option maxRecDepth 2048
 namespace mlkem_field
 
 /-- [mlkem_field::Q]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 9:0-9:24
+    Source: 'crates/mlkem-field/src/lib.rs', lines 13:0-13:24
     Visibility: public -/
 @[global_simps, irreducible] def Q : Std.U16 := 3329#u16
 
 /-- [mlkem_field::BARRETT_MULTIPLIER]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 12:0-12:37 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 16:0-16:37 -/
 @[global_simps, irreducible] def BARRETT_MULTIPLIER : Std.U64 := 5039#u64
 
 /-- [mlkem_field::BARRETT_SHIFT]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 13:0-13:30 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 17:0-17:30 -/
 @[global_simps, irreducible] def BARRETT_SHIFT : Std.U32 := 24#u32
 
 /-- [mlkem_field::FieldElement]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 17:0-17:29
+    Source: 'crates/mlkem-field/src/lib.rs', lines 21:0-21:29
     Visibility: public -/
 @[reducible]
 def FieldElement := Std.U16
 
 /-- [mlkem_field::{impl core::clone::Clone for mlkem_field::FieldElement}::clone]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:9-16:14
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:9-20:14
     Visibility: public -/
 def FieldElement.Insts.CoreCloneClone.clone
   (self : FieldElement) : Result FieldElement := do
   ok self
 
 /-- Trait implementation: [mlkem_field::{impl core::clone::Clone for mlkem_field::FieldElement}]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:9-16:14 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:9-20:14 -/
 @[reducible]
 def FieldElement.Insts.CoreCloneClone : core.clone.Clone FieldElement := {
   clone := FieldElement.Insts.CoreCloneClone.clone
 }
 
 /-- Trait implementation: [mlkem_field::{impl core::marker::Copy for mlkem_field::FieldElement}]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:16-16:20 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:16-20:20 -/
 @[reducible]
 def FieldElement.Insts.CoreMarkerCopy : core.marker.Copy FieldElement := {
   cloneInst := FieldElement.Insts.CoreCloneClone
 }
 
 /-- [mlkem_field::{impl core::fmt::Debug for mlkem_field::FieldElement}::fmt]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:22-16:27
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:22-20:27
     Visibility: public -/
 def FieldElement.Insts.CoreFmtDebug.fmt
   (self : FieldElement) (f : core.fmt.Formatter) :
@@ -71,21 +71,21 @@ def FieldElement.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_struct_field1_finish f (toStr "FieldElement") dyn
 
 /-- Trait implementation: [mlkem_field::{impl core::fmt::Debug for mlkem_field::FieldElement}]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:22-16:27 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:22-20:27 -/
 @[reducible]
 def FieldElement.Insts.CoreFmtDebug : core.fmt.Debug FieldElement := {
   fmt := FieldElement.Insts.CoreFmtDebug.fmt
 }
 
 /-- [mlkem_field::{impl core::cmp::PartialEq<mlkem_field::FieldElement> for mlkem_field::FieldElement}::eq]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:29-16:38
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:29-20:38
     Visibility: public -/
 def FieldElement.Insts.CoreCmpPartialEqFieldElement.eq
   (self : FieldElement) (other : FieldElement) : Result Bool := do
   ok (self = other)
 
 /-- Trait implementation: [mlkem_field::{impl core::cmp::PartialEq<mlkem_field::FieldElement> for mlkem_field::FieldElement}]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:29-16:38 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:29-20:38 -/
 @[reducible]
 def FieldElement.Insts.CoreCmpPartialEqFieldElement : core.cmp.PartialEq
   FieldElement FieldElement := {
@@ -93,21 +93,21 @@ def FieldElement.Insts.CoreCmpPartialEqFieldElement : core.cmp.PartialEq
 }
 
 /-- Trait implementation: [mlkem_field::{impl core::marker::StructuralPartialEq for mlkem_field::FieldElement}]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:29-16:38 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:29-20:38 -/
 @[reducible]
 def FieldElement.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq FieldElement := {
 }
 
 /-- [mlkem_field::{impl core::cmp::Eq for mlkem_field::FieldElement}::assert_fields_are_eq]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:40-16:42
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:40-20:42
     Visibility: public -/
 def FieldElement.Insts.CoreCmpEq.assert_fields_are_eq
   (self : FieldElement) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [mlkem_field::{impl core::cmp::Eq for mlkem_field::FieldElement}]
-    Source: 'crates/mlkem-field/src/lib.rs', lines 16:40-16:42 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 20:40-20:42 -/
 @[reducible]
 def FieldElement.Insts.CoreCmpEq : core.cmp.Eq FieldElement := {
   partialEqInst := FieldElement.Insts.CoreCmpPartialEqFieldElement
@@ -115,7 +115,7 @@ def FieldElement.Insts.CoreCmpEq : core.cmp.Eq FieldElement := {
 }
 
 /-- [mlkem_field::{mlkem_field::FieldElement}::new]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 21:4-23:5
+    Source: 'crates/mlkem-field/src/lib.rs', lines 25:4-27:5
     Visibility: public -/
 def FieldElement.new (value : Std.U16) : Result (Option FieldElement) := do
   if value < Q
@@ -123,13 +123,13 @@ def FieldElement.new (value : Std.U16) : Result (Option FieldElement) := do
   else ok none
 
 /-- [mlkem_field::{mlkem_field::FieldElement}::value]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 26:4-28:5
+    Source: 'crates/mlkem-field/src/lib.rs', lines 30:4-32:5
     Visibility: public -/
 def FieldElement.value (self : FieldElement) : Result Std.U16 := do
   ok self
 
 /-- [mlkem_field::reduce_once]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 44:0-49:1 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 48:0-53:1 -/
 def reduce_once (x : Std.U16) : Result Std.U16 := do
   let difference ← lift (core.num.U16.wrapping_sub x Q)
   let i ← difference >>> 15#i32
@@ -138,7 +138,7 @@ def reduce_once (x : Std.U16) : Result Std.U16 := do
   ok (core.num.U16.wrapping_add difference i1)
 
 /-- [mlkem_field::{mlkem_field::FieldElement}::add]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 30:4-32:5
+    Source: 'crates/mlkem-field/src/lib.rs', lines 34:4-36:5
     Visibility: public -/
 def FieldElement.add
   (self : FieldElement) (rhs : FieldElement) : Result FieldElement := do
@@ -147,7 +147,7 @@ def FieldElement.add
   ok i1
 
 /-- [mlkem_field::{mlkem_field::FieldElement}::sub]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 34:4-36:5
+    Source: 'crates/mlkem-field/src/lib.rs', lines 38:4-40:5
     Visibility: public -/
 def FieldElement.sub
   (self : FieldElement) (rhs : FieldElement) : Result FieldElement := do
@@ -157,7 +157,7 @@ def FieldElement.sub
   ok i2
 
 /-- [mlkem_field::barrett_reduce]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 53:0-58:1 -/
+    Source: 'crates/mlkem-field/src/lib.rs', lines 57:0-62:1 -/
 def barrett_reduce (x : Std.U32) : Result Std.U16 := do
   let i ← lift (UScalar.cast .U64 x)
   let i1 ← i * BARRETT_MULTIPLIER
@@ -170,7 +170,7 @@ def barrett_reduce (x : Std.U32) : Result Std.U16 := do
   reduce_once i5
 
 /-- [mlkem_field::{mlkem_field::FieldElement}::mul]:
-    Source: 'crates/mlkem-field/src/lib.rs', lines 38:4-40:5
+    Source: 'crates/mlkem-field/src/lib.rs', lines 42:4-44:5
     Visibility: public -/
 def FieldElement.mul
   (self : FieldElement) (rhs : FieldElement) : Result FieldElement := do
@@ -179,5 +179,456 @@ def FieldElement.mul
   let i2 ← i * i1
   let i3 ← barrett_reduce i2
   ok i3
+
+/-- [mlkem_field::ntt::N]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 7:0-7:25
+    Visibility: public -/
+@[global_simps, irreducible] def ntt.N : Std.Usize := 256#usize
+
+/-- [mlkem_field::ntt::Polynomial]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 11:0-11:45
+    Visibility: public -/
+@[reducible]
+def ntt.Polynomial := Array FieldElement 256#usize
+
+/-- [mlkem_field::ntt::{impl core::clone::Clone for mlkem_field::ntt::Polynomial}::clone]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:9-10:14
+    Visibility: public -/
+def ntt.Polynomial.Insts.CoreCloneClone.clone
+  (self : ntt.Polynomial) : Result ntt.Polynomial := do
+  ok self
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::clone::Clone for mlkem_field::ntt::Polynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:9-10:14 -/
+@[reducible]
+def ntt.Polynomial.Insts.CoreCloneClone : core.clone.Clone ntt.Polynomial := {
+  clone := ntt.Polynomial.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::marker::Copy for mlkem_field::ntt::Polynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:16-10:20 -/
+@[reducible]
+def ntt.Polynomial.Insts.CoreMarkerCopy : core.marker.Copy ntt.Polynomial := {
+  cloneInst := ntt.Polynomial.Insts.CoreCloneClone
+}
+
+/-- [mlkem_field::ntt::{impl core::fmt::Debug for mlkem_field::ntt::Polynomial}::fmt]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:22-10:27
+    Visibility: public -/
+def ntt.Polynomial.Insts.CoreFmtDebug.fmt
+  (self : ntt.Polynomial) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn :=
+    Dyn.mk _ (core.fmt.DebugShared (Array.Insts.CoreFmtDebug 256#usize
+      FieldElement.Insts.CoreFmtDebug)) self
+  core.fmt.Formatter.debug_struct_field1_finish f (toStr "Polynomial") dyn
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::fmt::Debug for mlkem_field::ntt::Polynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:22-10:27 -/
+@[reducible]
+def ntt.Polynomial.Insts.CoreFmtDebug : core.fmt.Debug ntt.Polynomial := {
+  fmt := ntt.Polynomial.Insts.CoreFmtDebug.fmt
+}
+
+/-- [mlkem_field::ntt::{impl core::cmp::PartialEq<mlkem_field::ntt::Polynomial> for mlkem_field::ntt::Polynomial}::eq]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:29-10:38
+    Visibility: public -/
+def ntt.Polynomial.Insts.CoreCmpPartialEqPolynomial.eq
+  (self : ntt.Polynomial) (other : ntt.Polynomial) : Result Bool := do
+  core.array.equality.PartialEqArray.eq
+    FieldElement.Insts.CoreCmpPartialEqFieldElement self other
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::cmp::PartialEq<mlkem_field::ntt::Polynomial> for mlkem_field::ntt::Polynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:29-10:38 -/
+@[reducible]
+def ntt.Polynomial.Insts.CoreCmpPartialEqPolynomial : core.cmp.PartialEq
+  ntt.Polynomial ntt.Polynomial := {
+  eq := ntt.Polynomial.Insts.CoreCmpPartialEqPolynomial.eq
+}
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::marker::StructuralPartialEq for mlkem_field::ntt::Polynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:29-10:38 -/
+@[reducible]
+def ntt.Polynomial.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq ntt.Polynomial := {
+}
+
+/-- [mlkem_field::ntt::{impl core::cmp::Eq for mlkem_field::ntt::Polynomial}::assert_fields_are_eq]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:40-10:42
+    Visibility: public -/
+def ntt.Polynomial.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : ntt.Polynomial) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::cmp::Eq for mlkem_field::ntt::Polynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 10:40-10:42 -/
+@[reducible]
+def ntt.Polynomial.Insts.CoreCmpEq : core.cmp.Eq ntt.Polynomial := {
+  partialEqInst := ntt.Polynomial.Insts.CoreCmpPartialEqPolynomial
+  assert_fields_are_eq := ntt.Polynomial.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [mlkem_field::ntt::NttPolynomial]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 17:0-17:48
+    Visibility: public -/
+@[reducible]
+def ntt.NttPolynomial := Array FieldElement 256#usize
+
+/-- [mlkem_field::ntt::{impl core::clone::Clone for mlkem_field::ntt::NttPolynomial}::clone]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:9-16:14
+    Visibility: public -/
+def ntt.NttPolynomial.Insts.CoreCloneClone.clone
+  (self : ntt.NttPolynomial) : Result ntt.NttPolynomial := do
+  ok self
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::clone::Clone for mlkem_field::ntt::NttPolynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:9-16:14 -/
+@[reducible]
+def ntt.NttPolynomial.Insts.CoreCloneClone : core.clone.Clone ntt.NttPolynomial
+  := {
+  clone := ntt.NttPolynomial.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::marker::Copy for mlkem_field::ntt::NttPolynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:16-16:20 -/
+@[reducible]
+def ntt.NttPolynomial.Insts.CoreMarkerCopy : core.marker.Copy ntt.NttPolynomial
+  := {
+  cloneInst := ntt.NttPolynomial.Insts.CoreCloneClone
+}
+
+/-- [mlkem_field::ntt::{impl core::fmt::Debug for mlkem_field::ntt::NttPolynomial}::fmt]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:22-16:27
+    Visibility: public -/
+def ntt.NttPolynomial.Insts.CoreFmtDebug.fmt
+  (self : ntt.NttPolynomial) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  let dyn :=
+    Dyn.mk _ (core.fmt.DebugShared (Array.Insts.CoreFmtDebug 256#usize
+      FieldElement.Insts.CoreFmtDebug)) self
+  core.fmt.Formatter.debug_struct_field1_finish f (toStr "NttPolynomial") dyn
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::fmt::Debug for mlkem_field::ntt::NttPolynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:22-16:27 -/
+@[reducible]
+def ntt.NttPolynomial.Insts.CoreFmtDebug : core.fmt.Debug ntt.NttPolynomial
+  := {
+  fmt := ntt.NttPolynomial.Insts.CoreFmtDebug.fmt
+}
+
+/-- [mlkem_field::ntt::{impl core::cmp::PartialEq<mlkem_field::ntt::NttPolynomial> for mlkem_field::ntt::NttPolynomial}::eq]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:29-16:38
+    Visibility: public -/
+def ntt.NttPolynomial.Insts.CoreCmpPartialEqNttPolynomial.eq
+  (self : ntt.NttPolynomial) (other : ntt.NttPolynomial) : Result Bool := do
+  core.array.equality.PartialEqArray.eq
+    FieldElement.Insts.CoreCmpPartialEqFieldElement self other
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::cmp::PartialEq<mlkem_field::ntt::NttPolynomial> for mlkem_field::ntt::NttPolynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:29-16:38 -/
+@[reducible]
+def ntt.NttPolynomial.Insts.CoreCmpPartialEqNttPolynomial : core.cmp.PartialEq
+  ntt.NttPolynomial ntt.NttPolynomial := {
+  eq := ntt.NttPolynomial.Insts.CoreCmpPartialEqNttPolynomial.eq
+}
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::marker::StructuralPartialEq for mlkem_field::ntt::NttPolynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:29-16:38 -/
+@[reducible]
+def ntt.NttPolynomial.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq ntt.NttPolynomial := {
+}
+
+/-- [mlkem_field::ntt::{impl core::cmp::Eq for mlkem_field::ntt::NttPolynomial}::assert_fields_are_eq]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:40-16:42
+    Visibility: public -/
+def ntt.NttPolynomial.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : ntt.NttPolynomial) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [mlkem_field::ntt::{impl core::cmp::Eq for mlkem_field::ntt::NttPolynomial}]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 16:40-16:42 -/
+@[reducible]
+def ntt.NttPolynomial.Insts.CoreCmpEq : core.cmp.Eq ntt.NttPolynomial := {
+  partialEqInst := ntt.NttPolynomial.Insts.CoreCmpPartialEqNttPolynomial
+  assert_fields_are_eq :=
+    ntt.NttPolynomial.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [mlkem_field::ntt::ZETAS]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 104:0-121:2 -/
+@[global_simps, irreducible]
+def ntt.ZETAS : Array FieldElement 128#usize :=
+  Array.make 128#usize [
+    1#u16, 1729#u16, 2580#u16, 3289#u16, 2642#u16, 630#u16, 1897#u16, 848#u16,
+    1062#u16, 1919#u16, 193#u16, 797#u16, 2786#u16, 3260#u16, 569#u16,
+    1746#u16, 296#u16, 2447#u16, 1339#u16, 1476#u16, 3046#u16, 56#u16,
+    2240#u16, 1333#u16, 1426#u16, 2094#u16, 535#u16, 2882#u16, 2393#u16,
+    2879#u16, 1974#u16, 821#u16, 289#u16, 331#u16, 3253#u16, 1756#u16,
+    1197#u16, 2304#u16, 2277#u16, 2055#u16, 650#u16, 1977#u16, 2513#u16,
+    632#u16, 2865#u16, 33#u16, 1320#u16, 1915#u16, 2319#u16, 1435#u16, 807#u16,
+    452#u16, 1438#u16, 2868#u16, 1534#u16, 2402#u16, 2647#u16, 2617#u16,
+    1481#u16, 648#u16, 2474#u16, 3110#u16, 1227#u16, 910#u16, 17#u16, 2761#u16,
+    583#u16, 2649#u16, 1637#u16, 723#u16, 2288#u16, 1100#u16, 1409#u16,
+    2662#u16, 3281#u16, 233#u16, 756#u16, 2156#u16, 3015#u16, 3050#u16,
+    1703#u16, 1651#u16, 2789#u16, 1789#u16, 1847#u16, 952#u16, 1461#u16,
+    2687#u16, 939#u16, 2308#u16, 2437#u16, 2388#u16, 733#u16, 2337#u16,
+    268#u16, 641#u16, 1584#u16, 2298#u16, 2037#u16, 3220#u16, 375#u16,
+    2549#u16, 2090#u16, 1645#u16, 1063#u16, 319#u16, 2773#u16, 757#u16,
+    2099#u16, 561#u16, 2466#u16, 2594#u16, 2804#u16, 1092#u16, 403#u16,
+    1026#u16, 1143#u16, 2150#u16, 2775#u16, 886#u16, 1722#u16, 1212#u16,
+    1874#u16, 1029#u16, 2110#u16, 2935#u16, 885#u16, 2154#u16
+    ]
+
+/-- [mlkem_field::ntt::ntt_block]: loop body 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 61:4-67:5 -/
+@[rust_loop_body]
+def ntt.ntt_block_loop.body
+  (start : Std.Usize) (len : Std.Usize) (zeta : FieldElement)
+  (f : Array FieldElement 256#usize) (j : Std.Usize) :
+  Result (ControlFlow ((Array FieldElement 256#usize) × Std.Usize) (Array
+    FieldElement 256#usize))
+  := do
+  if j < len
+  then
+    let i ← start + j
+    let low ← Array.index_usize f i
+    let i1 ← start + len
+    let i2 ← i1 + j
+    let fe ← Array.index_usize f i2
+    let t ← FieldElement.mul zeta fe
+    let fe1 ← FieldElement.add low t
+    let f1 ← Array.update f i fe1
+    let fe2 ← FieldElement.sub low t
+    let i3 ← i1 + j
+    let a ← Array.update f1 i3 fe2
+    let j1 ← j + 1#usize
+    ok (cont (a, j1))
+  else ok (done f)
+
+/-- [mlkem_field::ntt::ntt_block]: loop 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 61:4-67:5 -/
+@[rust_loop]
+def ntt.ntt_block_loop
+  (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
+  (zeta : FieldElement) (j : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  loop
+    (fun (f1, j1) => ntt.ntt_block_loop.body start len zeta f1 j1)
+    (f, j)
+
+/-- [mlkem_field::ntt::ntt_block]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 59:0-68:1 -/
+@[reducible]
+def ntt.ntt_block
+  (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
+  (zeta : FieldElement) :
+  Result (Array FieldElement 256#usize)
+  := do
+  ntt.ntt_block_loop f start len zeta 0#usize
+
+/-- [mlkem_field::ntt::ntt_layer]: loop body 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 53:4-56:5 -/
+@[rust_loop_body]
+def ntt.ntt_layer_loop.body
+  (blocks : Std.Usize) (len : Std.Usize) (f : Array FieldElement 256#usize)
+  (block : Std.Usize) :
+  Result (ControlFlow ((Array FieldElement 256#usize) × Std.Usize) (Array
+    FieldElement 256#usize))
+  := do
+  if block < blocks
+  then
+    let i ← 2#usize * len
+    let i1 ← i * block
+    let i2 ← blocks + block
+    let fe ← Array.index_usize ntt.ZETAS i2
+    let f1 ← ntt.ntt_block f i1 len fe
+    let block1 ← block + 1#usize
+    ok (cont (f1, block1))
+  else ok (done f)
+
+/-- [mlkem_field::ntt::ntt_layer]: loop 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 53:4-56:5 -/
+@[rust_loop]
+def ntt.ntt_layer_loop
+  (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize)
+  (block : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  loop
+    (fun (f1, block1) => ntt.ntt_layer_loop.body blocks len f1 block1)
+    (f, block)
+
+/-- [mlkem_field::ntt::ntt_layer]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 51:0-57:1 -/
+@[reducible]
+def ntt.ntt_layer
+  (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  ntt.ntt_layer_loop f blocks len 0#usize
+
+/-- [mlkem_field::ntt::{mlkem_field::ntt::Polynomial}::ntt]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 21:4-31:5
+    Visibility: public -/
+def ntt.Polynomial.ntt (self : ntt.Polynomial) : Result ntt.NttPolynomial := do
+  let f ← ntt.ntt_layer self 1#usize 128#usize
+  let f1 ← ntt.ntt_layer f 2#usize 64#usize
+  let f2 ← ntt.ntt_layer f1 4#usize 32#usize
+  let f3 ← ntt.ntt_layer f2 8#usize 16#usize
+  let f4 ← ntt.ntt_layer f3 16#usize 8#usize
+  let f5 ← ntt.ntt_layer f4 32#usize 4#usize
+  let f6 ← ntt.ntt_layer f5 64#usize 2#usize
+  ok f6
+
+/-- [mlkem_field::ntt::INVERSE_OF_128]
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 100:0-100:56 -/
+@[global_simps, irreducible] def ntt.INVERSE_OF_128 : FieldElement := 3303#u16
+
+/-- [mlkem_field::ntt::scale]: loop body 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 93:4-96:5 -/
+@[rust_loop_body]
+def ntt.scale_loop.body
+  (factor : FieldElement) (f : Array FieldElement 256#usize) (j : Std.Usize) :
+  Result (ControlFlow ((Array FieldElement 256#usize) × Std.Usize) (Array
+    FieldElement 256#usize))
+  := do
+  if j < ntt.N
+  then
+    let fe ← Array.index_usize f j
+    let fe1 ← FieldElement.mul fe factor
+    let a ← Array.update f j fe1
+    let j1 ← j + 1#usize
+    ok (cont (a, j1))
+  else ok (done f)
+
+/-- [mlkem_field::ntt::scale]: loop 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 93:4-96:5 -/
+@[rust_loop]
+def ntt.scale_loop
+  (f : Array FieldElement 256#usize) (factor : FieldElement) (j : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  loop
+    (fun (f1, j1) => ntt.scale_loop.body factor f1 j1)
+    (f, j)
+
+/-- [mlkem_field::ntt::scale]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 91:0-97:1 -/
+@[reducible]
+def ntt.scale
+  (f : Array FieldElement 256#usize) (factor : FieldElement) :
+  Result (Array FieldElement 256#usize)
+  := do
+  ntt.scale_loop f factor 0#usize
+
+/-- [mlkem_field::ntt::inverse_ntt_block]: loop body 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 82:4-88:5 -/
+@[rust_loop_body]
+def ntt.inverse_ntt_block_loop.body
+  (start : Std.Usize) (len : Std.Usize) (zeta : FieldElement)
+  (f : Array FieldElement 256#usize) (j : Std.Usize) :
+  Result (ControlFlow ((Array FieldElement 256#usize) × Std.Usize) (Array
+    FieldElement 256#usize))
+  := do
+  if j < len
+  then
+    let i ← start + j
+    let low ← Array.index_usize f i
+    let i1 ← start + len
+    let i2 ← i1 + j
+    let high ← Array.index_usize f i2
+    let fe ← FieldElement.add low high
+    let f1 ← Array.update f i fe
+    let fe1 ← FieldElement.sub high low
+    let fe2 ← FieldElement.mul zeta fe1
+    let i3 ← i1 + j
+    let a ← Array.update f1 i3 fe2
+    let j1 ← j + 1#usize
+    ok (cont (a, j1))
+  else ok (done f)
+
+/-- [mlkem_field::ntt::inverse_ntt_block]: loop 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 82:4-88:5 -/
+@[rust_loop]
+def ntt.inverse_ntt_block_loop
+  (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
+  (zeta : FieldElement) (j : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  loop
+    (fun (f1, j1) => ntt.inverse_ntt_block_loop.body start len zeta f1 j1)
+    (f, j)
+
+/-- [mlkem_field::ntt::inverse_ntt_block]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 80:0-89:1 -/
+@[reducible]
+def ntt.inverse_ntt_block
+  (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
+  (zeta : FieldElement) :
+  Result (Array FieldElement 256#usize)
+  := do
+  ntt.inverse_ntt_block_loop f start len zeta 0#usize
+
+/-- [mlkem_field::ntt::inverse_ntt_layer]: loop body 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 73:4-77:5 -/
+@[rust_loop_body]
+def ntt.inverse_ntt_layer_loop.body
+  (blocks : Std.Usize) (len : Std.Usize) (f : Array FieldElement 256#usize)
+  (block : Std.Usize) :
+  Result (ControlFlow ((Array FieldElement 256#usize) × Std.Usize) (Array
+    FieldElement 256#usize))
+  := do
+  if block < blocks
+  then
+    let i ← 2#usize * blocks
+    let i1 ← i - 1#usize
+    let i2 ← i1 - block
+    let zeta ← Array.index_usize ntt.ZETAS i2
+    let i3 ← 2#usize * len
+    let i4 ← i3 * block
+    let f1 ← ntt.inverse_ntt_block f i4 len zeta
+    let block1 ← block + 1#usize
+    ok (cont (f1, block1))
+  else ok (done f)
+
+/-- [mlkem_field::ntt::inverse_ntt_layer]: loop 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 73:4-77:5 -/
+@[rust_loop]
+def ntt.inverse_ntt_layer_loop
+  (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize)
+  (block : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  loop
+    (fun (f1, block1) => ntt.inverse_ntt_layer_loop.body blocks len f1 block1)
+    (f, block)
+
+/-- [mlkem_field::ntt::inverse_ntt_layer]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 71:0-78:1 -/
+@[reducible]
+def ntt.inverse_ntt_layer
+  (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  ntt.inverse_ntt_layer_loop f blocks len 0#usize
+
+/-- [mlkem_field::ntt::{mlkem_field::ntt::NttPolynomial}::inverse_ntt]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 36:4-47:5
+    Visibility: public -/
+def ntt.NttPolynomial.inverse_ntt
+  (self : ntt.NttPolynomial) : Result ntt.Polynomial := do
+  let f ← ntt.inverse_ntt_layer self 64#usize 2#usize
+  let f1 ← ntt.inverse_ntt_layer f 32#usize 4#usize
+  let f2 ← ntt.inverse_ntt_layer f1 16#usize 8#usize
+  let f3 ← ntt.inverse_ntt_layer f2 8#usize 16#usize
+  let f4 ← ntt.inverse_ntt_layer f3 4#usize 32#usize
+  let f5 ← ntt.inverse_ntt_layer f4 2#usize 64#usize
+  let f6 ← ntt.inverse_ntt_layer f5 1#usize 128#usize
+  let f7 ← ntt.scale f6 ntt.INVERSE_OF_128
+  ok f7
 
 end mlkem_field
