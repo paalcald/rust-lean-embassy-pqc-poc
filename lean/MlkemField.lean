@@ -358,7 +358,7 @@ def ntt.NttPolynomial.Insts.CoreCmpEq : core.cmp.Eq ntt.NttPolynomial := {
 }
 
 /-- [mlkem_field::ntt::ZETAS]
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 104:0-121:2 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 129:0-146:2 -/
 @[global_simps, irreducible]
 def ntt.ZETAS : Array FieldElement 128#usize :=
   Array.make 128#usize [
@@ -383,7 +383,7 @@ def ntt.ZETAS : Array FieldElement 128#usize :=
     ]
 
 /-- [mlkem_field::ntt::ntt_block]: loop body 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 61:4-67:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 86:4-92:5 -/
 @[rust_loop_body]
 def ntt.ntt_block_loop.body
   (start : Std.Usize) (len : Std.Usize) (zeta : FieldElement)
@@ -409,7 +409,7 @@ def ntt.ntt_block_loop.body
   else ok (done f)
 
 /-- [mlkem_field::ntt::ntt_block]: loop 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 61:4-67:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 86:4-92:5 -/
 @[rust_loop]
 def ntt.ntt_block_loop
   (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
@@ -421,7 +421,7 @@ def ntt.ntt_block_loop
     (f, j)
 
 /-- [mlkem_field::ntt::ntt_block]:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 59:0-68:1 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 84:0-93:1 -/
 @[reducible]
 def ntt.ntt_block
   (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
@@ -431,7 +431,7 @@ def ntt.ntt_block
   ntt.ntt_block_loop f start len zeta 0#usize
 
 /-- [mlkem_field::ntt::ntt_layer]: loop body 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 53:4-56:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 78:4-81:5 -/
 @[rust_loop_body]
 def ntt.ntt_layer_loop.body
   (blocks : Std.Usize) (len : Std.Usize) (f : Array FieldElement 256#usize)
@@ -451,7 +451,7 @@ def ntt.ntt_layer_loop.body
   else ok (done f)
 
 /-- [mlkem_field::ntt::ntt_layer]: loop 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 53:4-56:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 78:4-81:5 -/
 @[rust_loop]
 def ntt.ntt_layer_loop
   (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize)
@@ -463,7 +463,7 @@ def ntt.ntt_layer_loop
     (f, block)
 
 /-- [mlkem_field::ntt::ntt_layer]:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 51:0-57:1 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 76:0-82:1 -/
 @[reducible]
 def ntt.ntt_layer
   (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize) :
@@ -484,12 +484,83 @@ def ntt.Polynomial.ntt (self : ntt.Polynomial) : Result ntt.NttPolynomial := do
   let f6 ← ntt.ntt_layer f5 64#usize 2#usize
   ok f6
 
+/-- [mlkem_field::ntt::gamma]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 66:0-73:1 -/
+def ntt.gamma (i : Std.Usize) : Result FieldElement := do
+  let i1 ← i / 2#usize
+  let i2 ← 64#usize + i1
+  let zeta ← Array.index_usize ntt.ZETAS i2
+  let i3 ← i % 2#usize
+  if i3 = 1#usize
+  then FieldElement.sub 0#u16 zeta
+  else ok zeta
+
+/-- [mlkem_field::ntt::{mlkem_field::ntt::NttPolynomial}::multiply]: loop body 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 39:8-46:9
+    Visibility: public -/
+@[rust_loop_body]
+def ntt.NttPolynomial.multiply_loop.body
+  (self : ntt.NttPolynomial) (rhs : ntt.NttPolynomial)
+  (product : Array FieldElement 256#usize) (i : Std.Usize) :
+  Result (ControlFlow (ntt.NttPolynomial × ntt.NttPolynomial × (Array
+    FieldElement 256#usize) × Std.Usize) (Array FieldElement 256#usize))
+  := do
+  let i1 ← ntt.N / 2#usize
+  if i < i1
+  then
+    let i2 ← 2#usize * i
+    let a0 ← Array.index_usize self i2
+    let i3 ← i2 + 1#usize
+    let a1 ← Array.index_usize self i3
+    let b0 ← Array.index_usize rhs i2
+    let i4 ← i2 + 1#usize
+    let b1 ← Array.index_usize rhs i4
+    let fe ← FieldElement.mul a0 b0
+    let fe1 ← FieldElement.mul a1 b1
+    let fe2 ← ntt.gamma i
+    let fe3 ← FieldElement.mul fe1 fe2
+    let fe4 ← FieldElement.add fe fe3
+    let product1 ← Array.update product i2 fe4
+    let fe5 ← FieldElement.mul a0 b1
+    let fe6 ← FieldElement.mul a1 b0
+    let fe7 ← FieldElement.add fe5 fe6
+    let i5 ← i2 + 1#usize
+    let a ← Array.update product1 i5 fe7
+    let i6 ← i + 1#usize
+    ok (cont (self, rhs, a, i6))
+  else ok (done product)
+
+/-- [mlkem_field::ntt::{mlkem_field::ntt::NttPolynomial}::multiply]: loop 0:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 39:8-46:9
+    Visibility: public -/
+@[rust_loop]
+def ntt.NttPolynomial.multiply_loop
+  (self : ntt.NttPolynomial) (rhs : ntt.NttPolynomial)
+  (product : Array FieldElement 256#usize) (i : Std.Usize) :
+  Result (Array FieldElement 256#usize)
+  := do
+  loop
+    (fun (self1, rhs1, product1, i1) => ntt.NttPolynomial.multiply_loop.body
+      self1 rhs1 product1 i1)
+    (self, rhs, product, i)
+
+/-- [mlkem_field::ntt::{mlkem_field::ntt::NttPolynomial}::multiply]:
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 36:4-48:5
+    Visibility: public -/
+def ntt.NttPolynomial.multiply
+  (self : ntt.NttPolynomial) (rhs : ntt.NttPolynomial) :
+  Result ntt.NttPolynomial
+  := do
+  let product := Array.repeat 256#usize 0#u16
+  let product1 ← ntt.NttPolynomial.multiply_loop self rhs product 0#usize
+  ok product1
+
 /-- [mlkem_field::ntt::INVERSE_OF_128]
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 100:0-100:56 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 125:0-125:56 -/
 @[global_simps, irreducible] def ntt.INVERSE_OF_128 : FieldElement := 3303#u16
 
 /-- [mlkem_field::ntt::scale]: loop body 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 93:4-96:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 118:4-121:5 -/
 @[rust_loop_body]
 def ntt.scale_loop.body
   (factor : FieldElement) (f : Array FieldElement 256#usize) (j : Std.Usize) :
@@ -506,7 +577,7 @@ def ntt.scale_loop.body
   else ok (done f)
 
 /-- [mlkem_field::ntt::scale]: loop 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 93:4-96:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 118:4-121:5 -/
 @[rust_loop]
 def ntt.scale_loop
   (f : Array FieldElement 256#usize) (factor : FieldElement) (j : Std.Usize) :
@@ -517,7 +588,7 @@ def ntt.scale_loop
     (f, j)
 
 /-- [mlkem_field::ntt::scale]:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 91:0-97:1 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 116:0-122:1 -/
 @[reducible]
 def ntt.scale
   (f : Array FieldElement 256#usize) (factor : FieldElement) :
@@ -526,7 +597,7 @@ def ntt.scale
   ntt.scale_loop f factor 0#usize
 
 /-- [mlkem_field::ntt::inverse_ntt_block]: loop body 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 82:4-88:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 107:4-113:5 -/
 @[rust_loop_body]
 def ntt.inverse_ntt_block_loop.body
   (start : Std.Usize) (len : Std.Usize) (zeta : FieldElement)
@@ -552,7 +623,7 @@ def ntt.inverse_ntt_block_loop.body
   else ok (done f)
 
 /-- [mlkem_field::ntt::inverse_ntt_block]: loop 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 82:4-88:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 107:4-113:5 -/
 @[rust_loop]
 def ntt.inverse_ntt_block_loop
   (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
@@ -564,7 +635,7 @@ def ntt.inverse_ntt_block_loop
     (f, j)
 
 /-- [mlkem_field::ntt::inverse_ntt_block]:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 80:0-89:1 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 105:0-114:1 -/
 @[reducible]
 def ntt.inverse_ntt_block
   (f : Array FieldElement 256#usize) (start : Std.Usize) (len : Std.Usize)
@@ -574,7 +645,7 @@ def ntt.inverse_ntt_block
   ntt.inverse_ntt_block_loop f start len zeta 0#usize
 
 /-- [mlkem_field::ntt::inverse_ntt_layer]: loop body 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 73:4-77:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 98:4-102:5 -/
 @[rust_loop_body]
 def ntt.inverse_ntt_layer_loop.body
   (blocks : Std.Usize) (len : Std.Usize) (f : Array FieldElement 256#usize)
@@ -596,7 +667,7 @@ def ntt.inverse_ntt_layer_loop.body
   else ok (done f)
 
 /-- [mlkem_field::ntt::inverse_ntt_layer]: loop 0:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 73:4-77:5 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 98:4-102:5 -/
 @[rust_loop]
 def ntt.inverse_ntt_layer_loop
   (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize)
@@ -608,7 +679,7 @@ def ntt.inverse_ntt_layer_loop
     (f, block)
 
 /-- [mlkem_field::ntt::inverse_ntt_layer]:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 71:0-78:1 -/
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 96:0-103:1 -/
 @[reducible]
 def ntt.inverse_ntt_layer
   (f : Array FieldElement 256#usize) (blocks : Std.Usize) (len : Std.Usize) :
@@ -617,7 +688,7 @@ def ntt.inverse_ntt_layer
   ntt.inverse_ntt_layer_loop f blocks len 0#usize
 
 /-- [mlkem_field::ntt::{mlkem_field::ntt::NttPolynomial}::inverse_ntt]:
-    Source: 'crates/mlkem-field/src/ntt.rs', lines 36:4-47:5
+    Source: 'crates/mlkem-field/src/ntt.rs', lines 51:4-62:5
     Visibility: public -/
 def ntt.NttPolynomial.inverse_ntt
   (self : ntt.NttPolynomial) : Result ntt.Polynomial := do

@@ -17,6 +17,7 @@ esp_bootloader_esp_idf::esp_app_desc!();
 const CPU_MHZ: u64 = 96;
 const BENCH_ITERATIONS: u32 = 1_000_000;
 const NTT_ITERATIONS: u32 = 2_000;
+const PRODUCTS: u32 = 100;
 
 #[esp_rtos::main]
 async fn main(spawner: Spawner) -> ! {
@@ -27,6 +28,7 @@ async fn main(spawner: Spawner) -> ! {
     println!("mlkem-field on ESP32-H2");
     benchmark();
     benchmark_ntt();
+    benchmark_products();
 
     spawner.spawn(heartbeat().unwrap());
     let started = Instant::now();
@@ -39,9 +41,11 @@ async fn main(spawner: Spawner) -> ! {
     );
     let ntt_mismatches = check_ntt().await;
     println!("checked the NTT of all {N} unit polynomials, both ways: {ntt_mismatches} mismatches");
+    let product_mismatches = check_products().await;
+    println!("checked {PRODUCTS} full products: {product_mismatches} mismatches");
     println!(
         "{}",
-        if mismatches + ntt_mismatches == 0 {
+        if mismatches + ntt_mismatches + product_mismatches == 0 {
             "PASS"
         } else {
             "FAIL"
@@ -108,6 +112,66 @@ async fn check_ntt() -> u32 {
         yield_now().await;
     }
     mismatches
+}
+
+/// Compares multiplication through the NTT with multiplying out modulo `X^256 + 1`.
+async fn check_products() -> u32 {
+    let mut state = 1u32;
+    let mut random = || {
+        Polynomial(core::array::from_fn(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            element((state >> 16) as u16 % Q)
+        }))
+    };
+    let mut mismatches = 0;
+    for _ in 0..PRODUCTS {
+        let (f, g) = (random(), random());
+        let product = f.ntt().multiply(&g.ntt()).inverse_ntt();
+        mismatches += u32::from(product != schoolbook(&f, &g));
+        yield_now().await;
+    }
+    mismatches
+}
+
+fn schoolbook(f: &Polynomial, g: &Polynomial) -> Polynomial {
+    Polynomial(core::array::from_fn(|k| {
+        // Each term is below 2^24 and there are 256, so neither sum overflows.
+        let (mut plus, mut minus) = (0u32, 0u32);
+        for (i, a) in f.0.iter().enumerate() {
+            let term = |j: usize| u32::from(a.value()) * u32::from(g.0[j].value());
+            if i <= k {
+                plus += term(k - i);
+            } else {
+                minus += term(N + k - i);
+            }
+        }
+        let q = u32::from(Q);
+        element(((plus % q + q - minus % q) % q) as u16)
+    }))
+}
+
+fn benchmark_products() {
+    let f = Polynomial(core::array::from_fn(|i| element(i as u16 * 13)));
+    let f_hat = f.ntt();
+    report_micros("multiply (NTT domain)", 2_000, || {
+        black_box(black_box(&f_hat).multiply(black_box(&f_hat)));
+    });
+    report_micros("full product through the NTT", 500, || {
+        let (a, b) = (black_box(f).ntt(), black_box(f).ntt());
+        black_box(a.multiply(&b).inverse_ntt());
+    });
+    report_micros("full product, schoolbook", 20, || {
+        black_box(schoolbook(black_box(&f), black_box(&f)));
+    });
+}
+
+fn report_micros(name: &str, iterations: u32, operation: impl Fn()) {
+    let started = Instant::now();
+    for _ in 0..iterations {
+        operation();
+    }
+    let micros = started.elapsed().as_micros() / u64::from(iterations);
+    println!("  {name}: {} cycles, {micros} us", micros * CPU_MHZ);
 }
 
 fn benchmark_ntt() {

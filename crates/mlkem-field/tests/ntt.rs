@@ -71,3 +71,28 @@ fn ntt_undoes_inverse_ntt() {
         assert_eq!(f_hat.inverse_ntt().ntt(), f_hat);
     }
 }
+
+/// The definition: multiply out, then replace `X^256` by `-1`.
+fn schoolbook(f: &Polynomial, g: &Polynomial) -> Polynomial {
+    let q = u32::from(Q);
+    let mut out = [0; N];
+    for i in 0..N {
+        for j in 0..N {
+            let term = u32::from(f.0[i].value()) * u32::from(g.0[j].value()) % q;
+            let signed = if i + j < N { term } else { q - term };
+            out[(i + j) % N] = (out[(i + j) % N] + signed) % q;
+        }
+    }
+    polynomial(|i| out[i])
+}
+
+#[test]
+fn multiplying_through_the_ntt_matches_schoolbook() {
+    let inputs: Vec<_> = basis().step_by(15).chain(samples(20)).collect();
+    for f in &inputs {
+        for g in &inputs {
+            let product = f.ntt().multiply(&g.ntt()).inverse_ntt();
+            assert_eq!(product, schoolbook(f, g));
+        }
+    }
+}

@@ -14,4 +14,4 @@ name = "MlkemField"
 # Hand-written specifications and proofs.
 [[lean_lib]]
 name = "MlkemFieldProofs"
-roots = ["MlkemFieldProofs", "NttProofs"]
+roots = ["MlkemFieldProofs", "NttProofs", "MultiplyProofs"]

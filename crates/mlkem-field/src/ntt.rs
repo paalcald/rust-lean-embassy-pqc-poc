@@ -32,6 +32,21 @@ impl Polynomial {
 }
 
 impl NttPolynomial {
+    /// FIPS 203, Algorithm 11: the product in the NTT domain, pair by pair.
+    pub fn multiply(&self, rhs: &Self) -> Self {
+        let mut product = [FieldElement(0); N];
+        let mut i = 0;
+        while i < N / 2 {
+            let (a0, a1) = (self.0[2 * i], self.0[2 * i + 1]);
+            let (b0, b1) = (rhs.0[2 * i], rhs.0[2 * i + 1]);
+            // FIPS 203, Algorithm 12: (a0 + a1 X)(b0 + b1 X) modulo X^2 - gamma.
+            product[2 * i] = a0.mul(b0).add(a1.mul(b1).mul(gamma(i)));
+            product[2 * i + 1] = a0.mul(b1).add(a1.mul(b0));
+            i += 1;
+        }
+        Self(product)
+    }
+
     /// FIPS 203, Algorithm 10.
     pub fn inverse_ntt(self) -> Polynomial {
         let mut f = self.0;
@@ -44,6 +59,16 @@ impl NttPolynomial {
         inverse_ntt_layer(&mut f, 1, 128);
         scale(&mut f, INVERSE_OF_128);
         Polynomial(f)
+    }
+}
+
+/// `17^(2 * BitRev7(i) + 1) mod Q`, for `i < 128`.
+fn gamma(i: usize) -> FieldElement {
+    let zeta = ZETAS[64 + i / 2];
+    if i % 2 == 1 {
+        FieldElement(0).sub(zeta)
+    } else {
+        zeta
     }
 }
 
