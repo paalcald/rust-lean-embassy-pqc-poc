@@ -1,0 +1,6 @@
+[package]
+name = "mlkem-field"
+version = "0.1.0"
+edition.workspace = true
+description = "ML-KEM (FIPS 203) field arithmetic modulo 3329, written to be verified in Lean"
+publish = false

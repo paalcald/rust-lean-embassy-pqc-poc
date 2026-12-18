@@ -1,0 +1,7 @@
+[target.riscv32imac-unknown-none-elf]
+runner = "espflash flash --monitor --chip esp32h2"
+
+[build]
+target = "riscv32imac-unknown-none-elf"
+# Lets esp-backtrace print a backtrace after a panic.
+rustflags = ["-C", "force-frame-pointers"]
