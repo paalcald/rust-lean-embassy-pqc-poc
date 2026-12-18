@@ -2,6 +2,7 @@
 name = "esp32h2-demo"
 version = "0.1.0"
 edition = "2024"
+license = "MIT OR Apache-2.0"
 publish = false
 
 # Separate from the root workspace: this builds only for the ESP32-H2.
